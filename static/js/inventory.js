@@ -1,18 +1,19 @@
-
-// Sprint 3: Warehouse Inventory
-
-// Only the Warehouse Manager gets the Edit and Delete buttons.
-// The server enforces this too; this just hides the controls.
+// Only the Warehouse Manager can add and delete inventory.
 function canManageInventory() {
     return document.getElementById("inventoryTable")
         .dataset.canManage === "true";
 }
 
-// Number of table columns, used for full-width message rows
-function columnCount() {
-    return canManageInventory() ? 8 : 7;
+// Sprint 4: Both managers can edit inventory.
+function canEditInventory() {
+    return document.getElementById("inventoryTable")
+        .dataset.canEdit === "true";
 }
 
+// Number of table columns, used for full-width message rows
+function columnCount() {
+    return canEditInventory() ? 8 : 7;
+}
 
 // Format cents as dollars
 function formatMoney(cents) {
@@ -75,7 +76,8 @@ async function loadInventory() {
                 row.appendChild(cell);
             });
 
-            if (!canManageInventory()) {
+            // Sprint 4: Both managers can access the Actions column
+            if (!canEditInventory()) {
                 table.appendChild(row);
                 return;
             }
@@ -89,15 +91,19 @@ async function loadInventory() {
                 window.location.href = `/inventory/${item.id}/edit`;
             });
 
-            // Delete button
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Delete";
-            deleteButton.addEventListener("click", () => {
-                deleteInventory(item.id);
-            });
-
             actions.appendChild(editButton);
-            actions.appendChild(deleteButton);
+
+            // Sprint 4: Only the Warehouse Manager can delete inventory
+            if (canManageInventory()) {
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.addEventListener("click", () => {
+                    deleteInventory(item.id);
+                });
+
+                actions.appendChild(deleteButton);
+            }
+
             row.appendChild(actions);
 
             table.appendChild(row);

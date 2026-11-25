@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block content %}
@@ -17,6 +16,7 @@
     {% endif %}
 
     <table id="inventoryTable"
+           data-can-edit="{{ 'true' if can_edit_inventory else 'false' }}"
            data-can-manage="{{ 'true' if can_manage_inventory else 'false' }}">
         <thead>
         <tr>
@@ -27,7 +27,7 @@
             <th>Cost per Unit</th>
             <th>Total Value</th>
             <th>Last Updated</th>
-            {% if can_manage_inventory %}
+            {% if can_edit_inventory %}
             <th>Actions</th>
             {% endif %}
         </tr>
@@ -35,7 +35,7 @@
 
         <tbody id="inventory-table">
         <tr>
-            <td colspan="{{ 8 if can_manage_inventory else 7 }}">Loading inventory...</td>
+            <td colspan="{{ 8 if can_edit_inventory else 7 }}">Loading inventory...</td>
         </tr>
         </tbody>
     </table>

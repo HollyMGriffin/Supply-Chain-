@@ -6,7 +6,8 @@ from auth import (
     inventory_permission_required, inventory_view_required,
     admin_required, is_admin,
     can_edit_orders, can_manage_inventory, can_view_inventory,
-    can_ship_orders, visible_statuses
+    can_ship_orders, visible_statuses,
+    can_edit_inventory, inventory_edit_required
 )
 from database import initialize_database
 from db.order_repository import (
@@ -52,6 +53,7 @@ def inject_user():
         ),
         "can_view_inventory": can_view_inventory(),
         "can_manage_inventory": can_manage_inventory(),
+        "can_edit_inventory": can_edit_inventory(),
         "is_admin": is_admin(),
         "visible_statuses": list(statuses) if statuses is not None else None
     }
@@ -92,9 +94,9 @@ def inventory_page():
 def add_inventory_page():
     return render_template("add_inventory.html")
 
-# Edit an existing inventory item
+# Sprint 4: Both managers can edit existing inventory
 @app.route("/inventory/<int:item_id>/edit")
-@inventory_permission_required
+@inventory_edit_required
 def edit_inventory_page(item_id):
     return render_template("edit_inventory.html")
 

@@ -2,7 +2,11 @@
 from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, jsonify, request
-from auth import inventory_view_required, inventory_permission_required
+from auth import (
+    inventory_view_required,
+    inventory_permission_required,
+    inventory_edit_required
+)
 from db.inventory_repository import (
     get_all_inventory,
     get_inventory_item,
@@ -116,7 +120,7 @@ def create_inventory():
 
 # Edit an existing inventory item
 @inventory_bp.route("/api/inventory/<int:item_id>", methods=["PUT"])
-@inventory_permission_required
+@inventory_edit_required
 def edit_inventory(item_id):
     data = request.get_json(silent=True) or {}
     inventory_data, error = validate_inventory(data)

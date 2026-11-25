@@ -95,6 +95,9 @@ inventoryForm.addEventListener("submit", async function(event) {
             throw new Error(result.error || "Unable to update inventory.");
         }
 
+        // Sprint 4: Display successful inventory update notification
+        alert(result.message);
+
         // Return to Inventory page after saving
         window.location.href = "/inventory";
 

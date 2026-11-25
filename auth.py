@@ -47,6 +47,13 @@ def can_ship_orders():
 def can_manage_inventory():
     return session.get("role") == WAREHOUSE_MANAGER
 
+# Sprint 4: Allow both managers to edit existing inventory
+def can_edit_inventory():
+    return session.get("role") in (
+        WAREHOUSE_MANAGER,
+        SUPPLY_CHAIN_MANAGER
+    )
+
 
 def can_view_inventory():
     return session.get("role") in (
@@ -153,6 +160,25 @@ def inventory_permission_required(view):
 
     return wrapped
 
+# Sprint 4: Inventory editing permission
+def inventory_edit_required(view):
+    """
+    The Warehouse Manager and Supply Chain Manager
+    can edit existing inventory.
+    """
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not can_edit_inventory():
+            if _is_api_request():
+                return jsonify(
+                    error="You do not have permission to edit inventory."
+                ), 403
+            return redirect("/orders")
+
+        return view(*args, **kwargs)
+
+    return wrapped
 
 def admin_required(view):
     """
