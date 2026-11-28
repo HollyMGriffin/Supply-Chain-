@@ -1,6 +1,7 @@
 
 import os
 from flask import Flask, redirect, render_template
+from waitress import serve
 from auth import (
     current_user, login_required, edit_permission_required,
     inventory_permission_required, inventory_view_required,
@@ -58,13 +59,17 @@ def inject_user():
         "visible_statuses": list(statuses) if statuses is not None else None
     }
 
-# fixing the security headers to prevent clickjacking and other attacks
+# Sprint 4: Updated security headers based on OWASP ZAP findings
 @app.after_request
 def set_security_headers(resp):
-    resp.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "frame-ancestors 'none'; "
+        "form-action 'self'; "
+        "base-uri 'self'"
+    )
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["Server"] = "webserver"
     return resp
 
 
@@ -131,5 +136,14 @@ def edit_order_page(order_id):
     )
 
 
+# Sprint 4: Use Waitress to prevent server version disclosure
 if __name__ == "__main__":
-    app.run(debug=True)
+    print("Starting Supply Chain Inventory Tracker...")
+    print("Server URL: http://127.0.0.1:5000")
+
+    serve(
+        app,
+        host="127.0.0.1",
+        port=5000,
+        ident="webserver"
+    )
