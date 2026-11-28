@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 
@@ -5,7 +6,7 @@ from passwords import hash_password
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATABASE_PATH = BASE_DIR / "supply_chain.db"
+DATABASE_PATH = Path(os.environ.get("DATABASE_PATH") or BASE_DIR / "supply_chain.db")
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
 # The starting admin account, created only when the database has no

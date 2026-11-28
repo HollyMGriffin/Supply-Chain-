@@ -47,3 +47,50 @@ python -m pytest
 Tests use a temporary database, so they never touch supply_chain.db.
 GitHub Actions runs the same tests on every push and pull request
 (.github/workflows/ci.yml).
+
+## Run in Docker
+
+Start Docker Desktop with Linux containers enabled. From the repository root,
+build the image, start the container, and wait for the login page to respond.
+
+```powershell
+# Build the image, start the app in the background, and wait until it is healthy.
+docker compose up --build --detach --wait
+# Show the container status and published port.
+docker compose ps
+```
+
+Open <http://127.0.0.1:8000>. A fresh Docker database starts with username
+`admin` and password `ChangeMe123`.
+The Dockerfile uses the same Python version as CI, installs Flask from
+`requirements.txt`, and copies the app, schema, templates, and static files into
+the image. The container runs Flask as a non-root user for the local demo.
+Flask listens on port 8000 inside the container. Compose publishes that port
+only to localhost and checks that the login page responds.
+
+On startup, the app initializes SQLite in the `supply_chain_data` volume.
+This is a separate database from the local `supply_chain.db`. The volume keeps
+data when the container is rebuilt or removed. To verify persistence, change
+the admin password, run the commands below, and sign in with the new password.
+
+```powershell
+# Stop and remove the container while keeping the database volume.
+docker compose down
+# Start the app in the background with the saved database and wait until it is healthy.
+docker compose up --detach --wait
+```
+
+Use `docker compose logs web` to inspect startup errors and
+`docker compose down` to stop the demo. The Compose default session key is
+for the local demo. To use your own key, set `$env:SECRET_KEY` in PowerShell
+before starting Compose.
+
+### Delete the Docker database
+
+Run this from the repository root to stop the app and permanently delete the
+Docker database, including its users, orders, and inventory. Your local `supply_chain.db` will not be affected.
+
+```powershell
+# Stop the app and permanently delete its Docker database volume.
+docker compose down --volumes
+```
