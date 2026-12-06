@@ -31,8 +31,9 @@ async function saveOrder() {
   const quantity = document.getElementById("quantity").value;
   const arrival = document.getElementById("arrival").value;
   const required = document.getElementById("required").value;
+  const destination = document.getElementById("destination").value.trim();
 
-  if (!material || quantity === "" || !arrival || !required) {
+  if (!material || quantity === "" || !arrival || !required || !destination) {
     alert("Please fill out all order information.");
     return;
   }
@@ -47,7 +48,8 @@ async function saveOrder() {
     inventory_id: inventory_id,
     quantity: Number(quantity),
     expected_arrival: arrival,
-    required_by_date: required
+    required_by_date: required,
+    destination: destination
   };
 
   try {
@@ -92,6 +94,7 @@ async function loadEditOrder() {
     document.getElementById("editQuantity").value = order.quantity;
     document.getElementById("editArrival").value = order.expected_arrival;
     document.getElementById("editRequired").value = order.required_by_date;
+    document.getElementById("editDestination").value = order.destination || "";
   } catch (error) {
     alert("Connection error. Unable to load order.");
   }
@@ -107,8 +110,9 @@ async function saveChanges() {
   const quantity = document.getElementById("editQuantity").value;
   const arrival = document.getElementById("editArrival").value;
   const required = document.getElementById("editRequired").value;
+  const destination = document.getElementById("editDestination").value.trim();
 
-  if (!material || quantity === "" || !arrival || !required) {
+  if (!material || quantity === "" || !arrival || !required || !destination) {
     alert("Please fill out all order information.");
     return;
   }
@@ -123,7 +127,8 @@ async function saveChanges() {
     inventory_id: inventory_id,
     quantity: Number(quantity),
     expected_arrival: arrival,
-    required_by_date: required
+    required_by_date: required,
+    destination: destination
   };
 
   try {

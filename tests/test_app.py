@@ -81,7 +81,8 @@ def test_order_moves_pending_requested_in_transit(make_user, login_as):
         "/api/orders",
         json={"inventory_id": item_id, "quantity": 4,
               "expected_arrival": days_from_today(5),
-              "required_by_date": days_from_today(20)},
+              "required_by_date": days_from_today(20),
+              "destination": "Job site 12"},
     )
     assert response.status_code == 201
     order_id = response.get_json()["id"]
@@ -89,6 +90,7 @@ def test_order_moves_pending_requested_in_transit(make_user, login_as):
     order = client.get(f"/api/orders/{order_id}").get_json()
     assert order["status"] == "Pending"
     assert order["cost_cents"] == 4 * 1250
+    assert order["destination"] == "Job site 12"
 
     # Ordering takes the units out of warehouse stock.
     assert client.get(f"/api/inventory/{item_id}").get_json()["quantity"] == 6
@@ -100,6 +102,16 @@ def test_order_moves_pending_requested_in_transit(make_user, login_as):
     login_as("wm")
     assert client.post(f"/api/orders/{order_id}/ship").status_code == 200
     assert client.get(f"/api/orders/{order_id}").get_json()["status"] == "In Transit"
+
+    # Only the Warehouse Manager can mark it delivered.
+    login_as("scm")
+    assert client.post(f"/api/orders/{order_id}/deliver").status_code == 403
+
+    login_as("wm")
+    assert client.post(f"/api/orders/{order_id}/deliver").status_code == 200
+    assert client.get(f"/api/orders/{order_id}").get_json()["status"] == "Delivered"
+    # It can't be delivered twice.
+    assert client.post(f"/api/orders/{order_id}/deliver").status_code == 409
 
 
 def test_order_cannot_exceed_stock(make_user, login_as):
@@ -114,7 +126,8 @@ def test_order_cannot_exceed_stock(make_user, login_as):
         "/api/orders",
         json={"inventory_id": item_id, "quantity": 3,
               "expected_arrival": days_from_today(1),
-              "required_by_date": days_from_today(1)},
+              "required_by_date": days_from_today(1),
+              "destination": "Job site 12"},
     )
     assert response.status_code == 400
 
@@ -164,3 +177,22 @@ def test_pending_arrival_rolls_forward_one_day_per_day(db_path):
         connection.close()
 
     assert row["expected_arrival"] == "2026-12-12"
+
+
+def test_order_needs_a_destination(make_user, login_as):
+    make_user("wm", "Warehouse Manager")
+    make_user("scm", "Supply Chain Manager")
+
+    client = login_as("wm")
+    item_id = add_inventory(client, quantity=10)
+
+    login_as("scm")
+    order = {"inventory_id": item_id, "quantity": 1,
+             "expected_arrival": days_from_today(5),
+             "required_by_date": days_from_today(20)}
+
+    assert client.post("/api/orders", json=order).status_code == 400
+    order["destination"] = "   "
+    assert client.post("/api/orders", json=order).status_code == 400
+    order["destination"] = "<b>Yard</b>"
+    assert client.post("/api/orders", json=order).status_code == 400

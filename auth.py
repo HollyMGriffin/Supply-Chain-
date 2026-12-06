@@ -40,7 +40,8 @@ def can_edit_orders():
     return session.get("role") == SUPPLY_CHAIN_MANAGER
 
 def can_ship_orders():
-    # The warehouse manager moves requested orders to In Transit.
+    # The warehouse manager moves requested orders to In Transit,
+    # and in transit orders to Delivered.
     return session.get("role") == WAREHOUSE_MANAGER
 
 
@@ -107,7 +108,8 @@ def edit_permission_required(view):
 
 def ship_permission_required(view):
     """
-    Only the Warehouse Manager can mark requested orders as in transit.
+    Only the Warehouse Manager can mark requested orders as in transit
+    and in transit orders as delivered.
     """
     @wraps(view)
     @login_required

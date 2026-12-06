@@ -152,10 +152,11 @@ def add_order(data):
                 cost_cents,
                 expected_arrival,
                 required_by_date,
+                destination,
                 status,
                 arrival_rolled_on
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)
             """,
             (
                 inventory_id,
@@ -165,6 +166,7 @@ def add_order(data):
                 stock["cost_cents"] * quantity,
                 data["expected_arrival"],
                 data["required_by_date"],
+                data["destination"],
                 date.today().isoformat()
             )
         )
@@ -253,6 +255,7 @@ def update_order(order_id, data):
                 cost_cents = ?,
                 expected_arrival = ?,
                 required_by_date = ?,
+                destination = ?,
                 arrival_rolled_on = ?
             WHERE id = ? AND status = 'Pending'
             """,
@@ -264,6 +267,7 @@ def update_order(order_id, data):
                 stock["cost_cents"] * new_quantity,
                 data["expected_arrival"],
                 data["required_by_date"],
+                data["destination"],
                 date.today().isoformat(),
                 order_id
             )
@@ -352,6 +356,10 @@ def request_order(order_id):
 
 def ship_order(order_id):
     return change_status(order_id, "Requested", "In Transit")
+
+
+def deliver_order(order_id):
+    return change_status(order_id, "In Transit", "Delivered")
 
 
 def count_orders_with_status(status):

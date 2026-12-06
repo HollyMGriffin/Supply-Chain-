@@ -16,7 +16,7 @@
   <input
     type="search"
     id="searchInput"
-    placeholder="Search by order #, material, or supplier..."
+    placeholder="Search by order #, material, supplier, or destination..."
   />
   <button id="searchButton">Search</button>
 </div>
@@ -54,6 +54,7 @@
       <th>Supplier</th>
       <th>Est. Arrival</th>
       <th>Required By</th>
+      <th>Destination</th>
       <th>Status</th>
       {% if can_edit or can_ship %}
       <th>Actions</th>

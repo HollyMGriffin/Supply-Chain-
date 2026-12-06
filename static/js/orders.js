@@ -46,16 +46,17 @@ function arrivalWarning(order) {
 }
 
 /**
- * Only the warehouse manager gets the Mark In Transit button.
+ * Only the warehouse manager gets the Mark In Transit and
+ * Mark Delivered buttons.
  */
 function canShipOrders() {
     return document.getElementById("ordersTable").dataset.canShip === "true";
 }
 
 /**
- * Sends a status change (request or ship) to the server.
+ * Sends a status change (request, ship or deliver) to the server.
  * @param {number} orderId
- * @param {string} action "request" or "ship"
+ * @param {string} action "request", "ship" or "deliver"
  * @param {string} question confirmation shown first
  */
 async function changeOrderStatus(orderId, action, question) {
@@ -173,7 +174,7 @@ function matchesSearch(order) {
         return true;
     }
 
-    return [order.id, order.material, order.supplier].some(value =>
+    return [order.id, order.material, order.supplier, order.destination].some(value =>
         String(value).toLowerCase().includes(searchTerm)
     );
 }
@@ -256,7 +257,7 @@ function displayOrders(orders) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
-        cell.colSpan = canEditOrders() || canShipOrders() ? 8 : 7;
+        cell.colSpan = canEditOrders() || canShipOrders() ? 9 : 8;
         cell.textContent = searchTerm === ""
             ? "No orders found."
             : "No orders match your search.";
@@ -285,6 +286,7 @@ function displayOrders(orders) {
             order.supplier,
             order.expected_arrival,
             order.required_by_date,
+            order.destination || "—",
             order.status
         ];
 
@@ -304,6 +306,15 @@ function displayOrders(orders) {
                     order.id, "ship", "Mark this order as in transit?"
                 ));
                 actionsCell.appendChild(shipButton);
+            }
+
+            if (order.status === "In Transit") {
+                const deliverButton = document.createElement("button");
+                deliverButton.textContent = "Mark Delivered";
+                deliverButton.addEventListener("click", () => changeOrderStatus(
+                    order.id, "deliver", "Mark this order as delivered?"
+                ));
+                actionsCell.appendChild(deliverButton);
             }
 
             row.appendChild(actionsCell);

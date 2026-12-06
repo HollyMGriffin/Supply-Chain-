@@ -50,6 +50,11 @@ def add_missing_columns(connection):
             "ALTER TABLE orders ADD COLUMN arrival_rolled_on TEXT"
         )
 
+    if "destination" not in columns:
+        connection.execute(
+            "ALTER TABLE orders ADD COLUMN destination TEXT NOT NULL DEFAULT ''"
+        )
+
 
 def add_requested_status(connection):
     # SQLite can't change a CHECK rule in place, so an orders table made

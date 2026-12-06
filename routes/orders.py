@@ -3,7 +3,8 @@ from datetime import date, datetime, timezone
 from flask import Blueprint, jsonify, request
 from db.order_repository import (
     get_all_orders, get_order, add_order,
-    update_order, cancel_order, request_order, ship_order
+    update_order, cancel_order, request_order, ship_order,
+    deliver_order
 )
 from auth import (
     login_required, edit_permission_required, ship_permission_required,
@@ -66,8 +67,17 @@ def validate_order(data):
             raise
         raise ValueError("Please enter valid dates.")
 
+    destination = str(data.get("destination") or "").strip()
+    if not destination:
+        raise ValueError("Please enter a destination for the order.")
+    if len(destination) > 200:
+        raise ValueError("Destination must be 200 characters or fewer.")
+    if "<" in destination or ">" in destination:
+        raise ValueError("Destination cannot contain HTML tags.")
+
     result = {
         "inventory_id": inventory_id,
+        "destination": destination,
         "quantity": quantity,
         "expected_arrival": arrival,
         "required_by_date": required
@@ -203,3 +213,22 @@ def ship_existing_order(order_id):
         return jsonify(error="Order can no longer be marked in transit."), 409
 
     return jsonify(message="Order marked as in transit!")
+
+
+@orders_bp.route("/<int:order_id>/deliver", methods=["POST"])
+@ship_permission_required
+def deliver_existing_order(order_id):
+    order = get_order(order_id)
+
+    if order is None:
+        return jsonify(error="Order not found."), 404
+
+    if order["status"] != "In Transit":
+        return jsonify(
+            error="Only in transit orders can be marked delivered."
+        ), 409
+
+    if not deliver_order(order_id):
+        return jsonify(error="Order can no longer be marked delivered."), 409
+
+    return jsonify(message="Order marked as delivered!")

@@ -11,6 +11,10 @@ CREATE TABLE IF NOT EXISTS orders (
     expected_arrival TEXT NOT NULL,
     required_by_date TEXT NOT NULL,
 
+    -- Where the order is going, entered by the Supply Chain Manager.
+    -- Empty for orders made before this field existed.
+    destination TEXT NOT NULL DEFAULT '',
+
     status TEXT NOT NULL DEFAULT 'Pending'
         CHECK (
             status IN (
